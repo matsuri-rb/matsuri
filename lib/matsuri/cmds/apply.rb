@@ -61,6 +61,11 @@ module Matsuri
       map configmap: :config_map
       map cm: :config_map
 
+      desc 'service_account SERVICE_ACCOUNT_NAME', 'apply changes to a service account'
+      apply_cmd_for :service_account
+      map serviceaccount: :service_account
+      map sa: :service_account
+
       desc 'horizontal_pod_autoscaler HPA_NAME', 'apply changes to a horizontal pod autoscaler'
       apply_cmd_for :horizontal_pod_autoscaler
       map hpa: :horizontal_pod_autoscaler

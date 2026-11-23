@@ -45,6 +45,7 @@ module Matsuri
     autoload :Ingress,                 'matsuri/kubernetes/ingress'
     autoload :Secret,                  'matsuri/kubernetes/secret'
     autoload :ConfigMap,               'matsuri/kubernetes/config_map'
+    autoload :ServiceAccount,          'matsuri/kubernetes/service_account'
 
     # Apps
     autoload :ReplicaSet,              'matsuri/kubernetes/replica_set'

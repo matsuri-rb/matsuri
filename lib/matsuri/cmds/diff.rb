@@ -73,6 +73,11 @@ module Matsuri
       map configmap: :config_map
       map cm: :config_map
 
+      desc 'service_account SERVICE_ACCOUNT_NAME', 'diff a service account'
+      diff_cmd_for :service_account
+      map serviceaccount: :service_account
+      map sa: :service_account
+
       desc 'horizontal_pod_autoscaler HPA_NAME', 'diff a horizontal pod autoscaler'
       diff_cmd_for :horizontal_pod_autoscaler
       map hpa: :horizontal_pod_autoscaler

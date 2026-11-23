@@ -61,6 +61,11 @@ module Matsuri
       map configmap: :config_map
       map cm: :config_map
 
+      desc 'service_account SERVICE_ACCOUNT_NAME', 'create a service account'
+      create_cmd_for :service_account
+      map serviceaccount: :service_account
+      map sa: :service_account
+
       desc 'pv PV_NAME', 'create a persistent volume'
       create_cmd_for :pv
 
