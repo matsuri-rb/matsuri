@@ -136,8 +136,11 @@ delivery would hit.
 
 A converge that dies mid-protocol strands an object still owned by
 `<field_manager>-seed` — the cede never ran, so the seed owner holds its
-fields forever and a retry conflicts with it. Recognize it by reading
-ownership:
+fields forever. A retry whose declared values equal the stored ones
+succeeds and co-owns them; the first changed value conflicts. Matsuri
+does not yet recover from this on its own (see [Known
+Issues](known-issues.md#a-stranded-seed-owner-is-not-recovered)).
+Recognize it by reading ownership:
 
 ```console
 $ kubectl get deployment app-web --show-managed-fields -o json \
