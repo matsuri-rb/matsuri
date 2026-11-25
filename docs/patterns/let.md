@@ -142,16 +142,8 @@ At the assembly it is taken as a value or the identity. Like `maybe`,
 builds a shared structure can embed it. Strings and `false` are values
 and pass through.
 
-A presenter can also drop empty values
-([Prune Empty](../presenters.md#prune-empty)), and the two are not the
-same act. A presenter is `Manifest -> Manifest`. It runs after
-generation, sees paths and values and none of the names behind them,
-and is declared per intent as a statement about delivery. A let's fold
-happens before any manifest exists, on that let's own terms, with the
-whole language available: names, inheritance, mixins. It answers the
-same on every intent. A definition that leaves `{}` for a presenter to
-remove has not finished its own sentence, and what it renders then
-depends on the pipeline it is delivered through.
+A presenter can also drop empty values. That is a different act; see
+[Lets and presenters](#lets-and-presenters).
 
 Reading a fact through a lens is the general form. A let is a name,
 and a name can be read from anywhere: by another let in the same
@@ -188,6 +180,49 @@ the deployment's match labels, seen as a service needs them.
 value changed on the pod reaches the deployment's selector and the
 service's selector with it. The other way to write this is the same
 literal in three files, and those drift apart one edit at a time.
+
+## Lets and presenters
+
+Both decide what reaches the server, and both can leave something out.
+They are different acts, by different parties, in different languages.
+
+| | A let's fold | A [presenter](../presenters.md) |
+| --- | --- | --- |
+| Works on | one let's own terms | the whole rendered manifest |
+| Runs | during generation, before any manifest exists | after generation, at delivery |
+| Sees | names: other lets, options, flags | paths and values |
+| Written in | all of Ruby: inheritance, mixins, override by name | the manifest transforms |
+| Varies with | the definition's facts | the scenario (`:on_create`, `:on_apply`) |
+| Declared by | the definition | a resource or a stack, with `present` |
+| Says | what the definition states | how a finished manifest is delivered |
+
+To put it another way, presenters compose as `Manifest -> Manifest`
+steps, while lets fold individual values that are then assembled into
+a `Manifest`.
+
+**The reason does not cross.** Once a manifest is rendered, the names
+are gone. An entry left out because a flag was off looks the same as
+one nobody wrote. So a decision that rests on a fact of the definition
+belongs in the definition, with `maybe` on the entry. A presenter that
+needed a definition's flag would be part of that definition, written
+in the wrong place. 
+
+**The finished manifest is not available earlier.** A let folds its own
+terms and cannot see the whole. A decision that needs the whole
+manifest, that applies to every member of a stack, or that differs
+between create and apply belongs to a presenter.
+
+**`present_or_nil` and [Prune Empty](../presenters.md#prune-empty)
+look alike and are not the same act.** They use the same test for
+empty on purpose, and share no code. `present_or_nil` is a let
+finishing its own fold: nothing left, so it answers the identity.
+Prune Empty is a statement about delivery: under server-side apply an
+empty collection is an ownership claim, so the pipeline declares in
+the server's stored form, with exceptions for paths where empty is an
+assertion. Either can change without the other.
+
+A definition that folds its own empties renders the same through any
+pipeline, or through none.
 
 ## Anti-patterns
 

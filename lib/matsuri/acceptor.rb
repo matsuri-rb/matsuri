@@ -19,18 +19,8 @@ module Matsuri
   class Acceptor
     include Let
     include RLet::LazyOptions
-
-    # Accepted transforms fold: a value that exists only in one regime
-    # answers nil outside it. Same idiom as the manifest layer's maybe.
-    def maybe(cond)
-      yield if cond
-    end
-
-    # An empty collection answers nil, as nil does. Same idiom as the
-    # manifest layer's present_or_nil.
-    def present_or_nil(value)
-      value unless value.nil? || (!value.is_a?(String) && value.respond_to?(:empty?) && value.empty?)
-    end
+    # Accepted transforms fold with the same helpers as resources.
+    include Matsuri::Concerns::LetHelpers
 
     class << self
       def load_path

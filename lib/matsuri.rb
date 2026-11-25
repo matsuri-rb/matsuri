@@ -97,6 +97,7 @@ module Matsuri
 
     autoload :Awaiting,           'matsuri/concerns/awaiting'
     autoload :RegistryHelpers,    'matsuri/concerns/registry_helpers'
+    autoload :LetHelpers,         'matsuri/concerns/let_helpers'
     autoload :PodTemplate,        'matsuri/concerns/pod_template'
 
     module Pods
