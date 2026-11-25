@@ -26,6 +26,12 @@ module Matsuri
       yield if cond
     end
 
+    # An empty collection answers nil, as nil does. Same idiom as the
+    # manifest layer's present_or_nil.
+    def present_or_nil(value)
+      value unless value.nil? || (!value.is_a?(String) && value.respond_to?(:empty?) && value.empty?)
+    end
+
     class << self
       def load_path
         Matsuri::Config.acceptors_path

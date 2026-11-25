@@ -102,6 +102,15 @@ module Matsuri
       def maybe(cond)
         yield if cond
       end
+
+      # Answers the value, or nil when it is nil or an empty collection,
+      # so a fold with nothing left answers the identity of the fold
+      # above it. Strings and false are values and pass through.
+      # Example:
+      #   let(:spec) { { securityContext: present_or_nil(security_context) }.compact }
+      def present_or_nil(value)
+        value unless value.nil? || (!value.is_a?(String) && value.respond_to?(:empty?) && value.empty?)
+      end
     end
   end
 end

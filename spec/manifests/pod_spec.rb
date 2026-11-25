@@ -49,4 +49,15 @@ RSpec.describe 'pod manifest' do
     expect(rendered['metadata']['finalizers']).to eq ['matsuri.spec/golden']
     expect(rendered['metadata']['name']).to eq 'metadata-merge'
   end
+
+  it 'answers nil for an empty collection with present_or_nil' do
+    pod = Matsuri::Registry.pod('hello').new
+
+    expect(pod.present_or_nil({})).to be_nil
+    expect(pod.present_or_nil([])).to be_nil
+    expect(pod.present_or_nil(nil)).to be_nil
+    expect(pod.present_or_nil('fsGroup' => 1000)).to eq('fsGroup' => 1000)
+    expect(pod.present_or_nil('')).to eq ''
+    expect(pod.present_or_nil(false)).to be false
+  end
 end

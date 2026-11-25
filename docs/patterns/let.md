@@ -117,7 +117,92 @@ identity, carrying its own condition. The fold needs to know about no
 flag. Fragments from a base definition, an inheriting definition and a
 mixin merge in any grouping, and each keeps its own condition.
 
-## `super()` inside a let
+## One fact, read in several places
+
+A definition is built by folding, one let at a time. Each let folds
+its own terms into a value. The let above it folds those values. The
+last fold is the manifest, and nothing is a manifest until then.
+
+For folds to nest, a let with nothing left to say has to answer the
+identity of the fold above it. `.compact` alone does not: a map whose
+terms were all `nil` answers `{}`, and the enclosing `.compact` keeps
+it. `present_or_nil` is the lens that closes the gap. It answers the
+value, or `nil` when the value is `nil` or an empty collection:
+
+```ruby
+let(:security_context) { { runAsUser: run_as_user, fsGroup: fs_group }.compact }
+
+let(:spec) { { containers: containers, securityContext: present_or_nil(security_context) }.compact }
+```
+
+`security_context` is what the definition knows: possibly nothing, and
+then an empty map, which other lets can still merge into or ask about.
+At the assembly it is taken as a value or the identity. Like `maybe`,
+`present_or_nil` sits on the entry it governs, and a function that
+builds a shared structure can embed it. Strings and `false` are values
+and pass through.
+
+A presenter can also drop empty values
+([Prune Empty](../presenters.md#prune-empty)), and the two are not the
+same act. A presenter is `Manifest -> Manifest`. It runs after
+generation, sees paths and values and none of the names behind them,
+and is declared per intent as a statement about delivery. A let's fold
+happens before any manifest exists, on that let's own terms, with the
+whole language available: names, inheritance, mixins. It answers the
+same on every intent. A definition that leaves `{}` for a presenter to
+remove has not finished its own sentence, and what it renders then
+depends on the pipeline it is delivered through.
+
+Reading a fact through a lens is the general form. A let is a name,
+and a name can be read from anywhere: by another let in the same
+definition, and by another definition. State a fact once, where it
+belongs, and let every use read it through its own lens. When a lens
+is itself a fact worth reading, it is a let.
+
+```ruby
+Matsuri.define :pod, 'web' do
+  let(:labels) { { 'app' => 'web', 'component' => 'frontend', 'team' => 'storefront' } }
+end
+
+Matsuri.define :deployment, 'web' do
+  let(:pod_name)     { 'web' }
+  let(:match_labels) { pod_labels.slice('app', 'component') }
+end
+
+Matsuri.define :service, 'web' do
+  let(:selector) { deployment('web').match_labels }
+end
+```
+
+The pod states its labels. The deployment embeds the pod, so
+`pod_labels` is already its lens on them, and `match_labels` is a
+second lens: the part of those labels the deployment selects on. A pod
+often carries more labels than a selector needs. The service reads the
+deployment's fact whole, because it routes to the pods the deployment
+selects.
+
+Each reader's let is a lens on a fact stated elsewhere. `selector` is
+the deployment's match labels, seen as a service needs them.
+
+**What this buys.** The three resources cannot disagree. A label
+value changed on the pod reaches the deployment's selector and the
+service's selector with it. The other way to write this is the same
+literal in three files, and those drift apart one edit at a time.
+
+## Anti-patterns
+
+An anti-pattern here is the violation of a constraint, and its cost is
+exact: a property the constraint induced no longer holds. Each one
+below names the constraint it breaks and the properties that go with
+it.
+
+Both break the same constraint: **a let is defined only from other
+named facts.** That restriction is where a definition's openness comes
+from. Every fact has a name, a name is resolved late, and so an
+inheriting definition, a mixin or a test can replace any fact and have
+everything built on it follow.
+
+### `super()` inside a let
 
 The usual reach, when an inheriting definition needs one more entry:
 
@@ -128,36 +213,34 @@ Matsuri.define :pod, 'app-audited', inherits: 'app' do
 end
 ```
 
-This is at least a code smell.
+**The constraint it breaks.** `super() + [x]` defines the let from the
+earlier version of itself. That earlier version is not a named fact of
+this definition. It is whatever the ancestry holds at that name.
 
-**The fact acquires a history.** A let is defined from other named
-facts. `super() + [x]` defines it from the earlier version of itself.
-Its value now depends on ancestry and on the order of the layers, and
-knowing what renders means walking the chain and replaying each patch.
+**The properties lost.**
 
-**Assembly is no longer in one place.** The parent built the structure
-and the child rebuilds it. Every further layer is one more assembly
-site.
+- *The assembly is the whole shape.* The parent built the structure
+  and the child rebuilds it. Every further layer is one more assembly
+  site, and knowing what renders means walking the chain and replaying
+  each patch.
+- *A fact has no history.* The value now depends on ancestry and on
+  the order of the layers.
+- *Every fact has a name.* The addition is an expression inside an
+  override. Nothing else can read it, replace it or test it.
+- *Each entry carries its own condition.* The parent's `maybe` covered
+  the parent's entries. What the child appends sits outside it.
+- *The parent can change how it builds a value.* The parent did not
+  offer that let as a place to extend. The child relies on its present
+  shape, order and type. When the parent changes, the child breaks, or
+  keeps rendering something plausible.
 
-**The addition has no name.** It is an expression inside an override.
-Nothing else can read it, override it or test it.
+It also composes only by appending. Anything else is surgery on the
+parent's result, `super().reject { ... }`: exclusion written as a
+special case, against a structure whose contents the child has to
+guess.
 
-**The child depends on the parent's interior.** The parent did not
-offer that let as a place to extend. The child relies on its present
-shape, order and type. When the parent changes how it builds the
-value, the child breaks, or keeps rendering something plausible.
-
-**Conditions do not carry.** The parent's `maybe` covered the parent's
-entries. What the child appends sits outside it.
-
-**It only composes by appending.** Anything else is surgery on the
-parent's result, `super().reject { ... }`. There it stops being a smell
-and is the anti-pattern: exclusion written as a special case, against a
-structure whose contents the child has to guess.
-
-The repair is the same each time. The parent names the hole, a fragment
-let whose default is the identity, and assembles once. The child
-overrides the hole:
+**The repair.** The parent names the hole, a fragment let whose default
+is the identity, and assembles once. The child overrides the hole:
 
 ```ruby
 Matsuri.define :pod, 'app' do
@@ -172,6 +255,55 @@ end
 ```
 
 Overriding a let replaces a fact. `super()` edits one.
+
+### A local variable inside a let
+
+The usual reach, when a value is built in one step and used in the
+next:
+
+```ruby
+# Not this
+let(:image) do
+  repository = "#{registry}/#{image_name}"
+  "#{repository}:#{image_tag}"
+end
+```
+
+**The constraint it breaks.** `repository` is a fact with no name. The
+let is defined from something that is not a let.
+
+**The properties lost.**
+
+- *Any fact can be replaced.* A let is resolved by name, late. A local
+  is bound where it is written, and nothing outside the block can
+  reach it. The intermediate fact is closed to inheritance, to mixins
+  and to tests.
+- *One vocabulary for the whole definition.* Any let can read any
+  other. The local can be read by one block, so the next let that
+  needs the repository builds it again.
+- *One let, one sentence.* A variable means the block has steps: build
+  this, then use it. The let has an interior, and its name covers two
+  facts.
+
+**The repair.** Wanting a variable is the sign that there are two lets.
+The first states the input. The second is a lens on it: the same fact,
+seen as one use needs it. A fact can have several lenses, and each is
+a let.
+
+```ruby
+let(:image_repository) { "#{registry}/#{image_name}" }
+let(:image)            { "#{image_repository}:#{image_tag}" }
+```
+
+Both have names. An inheriting definition replaces `image_repository`
+and `image` follows. Another let reads the repository without the tag.
+A test reads either.
+
+A block parameter is not a local in this sense
+(`names.map { |name| extension(name) }`): it names an element being
+visited, not a fact about the definition. When entries share a
+structure, give the structure a function and map over the names, as
+`extension` does here, so the block stays one call.
 
 ## The test
 
