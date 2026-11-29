@@ -60,4 +60,24 @@ RSpec.describe 'pod manifest' do
     expect(pod.present_or_nil('')).to eq ''
     expect(pod.present_or_nil(false)).to be false
   end
+  it 'states a seccomp profile for the pod and for the container' do
+    klass = Matsuri.define(:pod, 'seccomp', inherits: 'web') do
+      let(:pod_seccomp_profile) { { type: 'RuntimeDefault' } }
+      let(:seccomp_profile)     { { type: 'Localhost', localhostProfile: 'profiles/audit.json' } }
+      let(:container)           { { name: 'web', image: 'app:1', securityContext: security_context } }
+    end
+    rendered = JSON.parse(klass.new.to_json)
+
+    expect(rendered['spec']['securityContext']).to eq('seccompProfile' => { 'type' => 'RuntimeDefault' })
+    expect(rendered['spec']['containers'][0]['securityContext']).to eq(
+      'seccompProfile' => { 'type' => 'Localhost', 'localhostProfile' => 'profiles/audit.json' }
+    )
+  end
+
+  it 'renders no seccomp profile when none is stated' do
+    rendered = JSON.parse(Matsuri::Registry.pod('web').new.to_json)
+
+    expect(rendered['spec']['securityContext']).to eq({})
+  end
+
 end

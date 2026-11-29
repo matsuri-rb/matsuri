@@ -108,6 +108,7 @@ module Matsuri
           runAsGroup:         pod_run_as_group,
           runAsNonRoot:       pod_run_as_non_root,
           seLinuxOptions:     pod_se_linux_options,
+          seccompProfile:     pod_seccomp_profile,
           fsGroup:            fs_group,
           supplementalGroups: supplemental_groups,
           sysctls:            sysctls
@@ -118,6 +119,7 @@ module Matsuri
       let(:pod_run_as_group)     { nil }
       let(:pod_run_as_non_root)  { nil }
       let(:pod_se_linux_options) { nil }
+      let(:pod_seccomp_profile)  { nil }
       let(:fs_group)             { nil }
       let(:supplemental_groups)  { nil }
       let(:sysctls)              { nil }
@@ -148,6 +150,7 @@ module Matsuri
           privileged:                privileged,
           allowPrivilegeEscalation:  allow_privilege_escalation,
           seLinuxOptions:            se_linux_options,
+          seccompProfile:            seccomp_profile,
           capabilities:              capabilities
         }.compact
       end
@@ -158,6 +161,7 @@ module Matsuri
       let(:privileged)                  { nil }
       let(:allow_privilege_escalation)  { nil }
       let(:se_linux_options)            { nil }
+      let(:seccomp_profile)             { nil }
       let(:capabilities)                { nil }
 
       ### Helpers

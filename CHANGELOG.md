@@ -67,6 +67,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Seccomp profiles on `Pod`.** `pod_seccomp_profile` states the
+  pod's `securityContext.seccompProfile` and `seccomp_profile` the
+  default container's. Both answer `nil` until stated, so no existing
+  render changes.
 - **Standing stack-config documents.** Without `--stack-config=`, the
   CLI probes the environment's convention root for a standing document:
   `<root>/<environment>/<stack>.yaml`, then `<root>/<environment>.yaml`.
