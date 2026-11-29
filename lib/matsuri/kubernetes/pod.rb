@@ -20,7 +20,7 @@ module Matsuri
         {
           containers:     containers,
           initContainers: init_containers,
-          volumes:        volumes,
+          volumes:        present_or_nil(volumes),
 
           imagePullSecrets: image_pull_secrets,
 
@@ -63,7 +63,7 @@ module Matsuri
 
       let(:containers)         { [container] }
       let(:init_containers)    { nil }
-      let(:volumes)            { [volume] }
+      let(:volumes)            { [] }
       let(:image_pull_secrets) { [] }
 
       # Scheduling
@@ -124,7 +124,6 @@ module Matsuri
 
       # Default container
       let(:container)   { fail Matsuri::UndefinedLet, 'Must define let(:container)'}
-      let(:volume)      { fail Matsuri::UndefinedLet, 'Must define let(:volume)' }
 
       let(:primary_container) { containers.first[:name] }
       let(:primary_image)     { fail Matsuri::UndefinedLet, 'Must define let(:primary_image) for deployment or replication controller' }

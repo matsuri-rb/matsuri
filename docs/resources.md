@@ -86,7 +86,6 @@ assemble around them:
 # platform/pods/web.rb
 Matsuri.define :pod, 'web' do
   let(:container) { { name: 'web', image: "app:#{image_tag}" } }
-  let(:volumes)   { [] }
 end
 ```
 

@@ -56,6 +56,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   image tag crossed.
 - **`delete!` unwinds in reverse declaration order** (sequences
   back-to-front), instead of the forward order the flat list used.
+- **`let(:volume)` is removed from `Pod`.** `volumes` no longer
+  defaults to `[volume]`, so a definition that stated the singular
+  renders no volume. State `volumes` as a list. A pod has a primary
+  container; it has no primary volume.
+- **A pod with no volumes renders no `volumes`.** `volumes` defaults
+  to `[]` and folds away when empty, so a pod without volumes no
+  longer has to state `let(:volumes) { [] }`, and one that does no
+  longer renders `volumes: []`.
 
 ### Added
 

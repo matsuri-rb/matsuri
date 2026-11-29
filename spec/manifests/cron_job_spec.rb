@@ -42,7 +42,6 @@ RSpec.describe 'cron_job manifest' do
               },
               'spec' => {
                 'containers'       => [{ 'name' => 'report', 'image' => 'report:latest' }],
-                'volumes'          => [],
                 'imagePullSecrets' => [],
                 'nodeSelector'     => {},
                 'affinity'         => {},
