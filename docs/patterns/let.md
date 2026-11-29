@@ -52,6 +52,34 @@ definition or a test changes the fact and never touches the list.
 **Presence is stated positively.** A flag says when a thing is there.
 Absence is what is left over; it has no code of its own.
 
+## The order lets are written in
+
+A let is resolved by name when it is read, so a definition works with
+its lets in any order. The order is for the reader. Write the let that
+states a structure first, and the lets it reads below it:
+
+```ruby
+Matsuri.define :pod, 'app' do
+  let(:container) { { name: 'app', image: image, env: env, ports: ports } }
+
+  let(:image) { "#{image_repo}:#{image_tag}" }
+  let(:env)   { { 'PORT' => port.to_s } }
+  let(:ports) { [{ containerPort: port }] }
+
+  let(:image_repo) { 'registry.example.com/app' }
+  let(:image_tag)  { '1.4.2' }
+  let(:port)       { 8080 }
+end
+```
+
+A reader meets what the definition says before how each part of it is
+made, and reads down only as far as the question needs. The terms of a
+let are always found below it, never above. It is the same direction as
+checking a render: from the structure down to the values in it.
+
+Flags, and the facts a definition is handed from outside, come before
+all of it, as in the first example: the rest is read against them.
+
 ## A conditional inside a let
 
 Compare:
@@ -130,9 +158,9 @@ it. `present_or_nil` is the lens that closes the gap. It answers the
 value, or `nil` when the value is `nil` or an empty collection:
 
 ```ruby
-let(:security_context) { { runAsUser: run_as_user, fsGroup: fs_group }.compact }
-
 let(:spec) { { containers: containers, securityContext: present_or_nil(security_context) }.compact }
+
+let(:security_context) { { runAsUser: run_as_user, fsGroup: fs_group }.compact }
 ```
 
 `security_context` is what the definition knows: possibly nothing, and
