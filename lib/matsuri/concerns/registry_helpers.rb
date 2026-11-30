@@ -39,6 +39,10 @@ module Matsuri
           Matsuri::Registry.stateful_set(name).new(opt)
         end
 
+        def cron_job(name, opt={})
+          Matsuri::Registry.cron_job(name).new(opt)
+        end
+
         def service(name, opt={})
           Matsuri::Registry.service(name).new(opt)
         end

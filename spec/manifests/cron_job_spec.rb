@@ -65,4 +65,15 @@ RSpec.describe 'cron_job manifest' do
     expect(rendered['spec']['timeZone']).to eq 'America/Los_Angeles'
     expect(rendered['spec'].key?('time_zone')).to be false
   end
+
+  # Another definition builds a CronJob to read a fact from it, and
+  # hands it its options.
+  it 'is built by the cron_job registry helper, with options' do
+    reader = Matsuri::Registry.fetch_or_load(:config_map, 'app-settings').new
+    built  = reader.cron_job('report', stack_config: :given)
+
+    expect(built).to be_a Matsuri::Registry.cron_job('report')
+    expect(built.stack_config).to eq :given
+    expect(built.primary_container).to eq built.pod_def.primary_container
+  end
 end

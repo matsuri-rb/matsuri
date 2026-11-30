@@ -67,6 +67,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`cron_job(name, options)`** joins the registry helpers a
+  definition can call, beside `deployment` and `stateful_set`, so a
+  definition can build a CronJob to read a fact from it.
 - **`Acceptor#acceptor(name, raw)`** builds another registered
   acceptor over a raw value, so an acceptor can read the part of an
   artifact that another acceptor owns and name what it takes. See
