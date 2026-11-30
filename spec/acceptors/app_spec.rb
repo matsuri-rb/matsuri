@@ -30,6 +30,20 @@ RSpec.describe 'app acceptor' do
     expect { accepted.expires_at }.to raise_error(NoMethodError)
   end
 
+  # One acceptor reads another's surface over the same raw value, and
+  # names what it takes from it.
+  it 'holds another acceptor over a raw value' do
+    klass = Class.new(Matsuri::Acceptor) do
+      let(:shared)    { acceptor('app', options) }
+      let(:namespace) { shared.namespace }
+      let(:log_level) { (options || {}).fetch(:log_level) { shared.log_level } }
+    end
+
+    expect(klass.new(namespace: 'feat').namespace).to eq 'feat'
+    expect(klass.new(nil).log_level).to eq 'info'
+    expect { klass.new(nil).instance_name }.to raise_error(NoMethodError)
+  end
+
   # Accepted transforms fold: a value that exists only in one regime
   # answers nil outside it.
   it 'folds regime-gated transforms with maybe' do

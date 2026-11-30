@@ -67,6 +67,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`Acceptor#acceptor(name, raw)`** builds another registered
+  acceptor over a raw value, so an acceptor can read the part of an
+  artifact that another acceptor owns and name what it takes. See
+  docs/acceptors.md, "Reading Another Acceptor".
 - **`--descend-nested` on `show stack` and `diff stack`.** Both verbs
   skip a nested stack by default. With the flag they include its
   members, and those of the stacks nested in it, at every level. Each
