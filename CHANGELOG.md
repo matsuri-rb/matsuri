@@ -67,6 +67,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **`--descend-nested` on `show stack` and `diff stack`.** Both verbs
+  skip a nested stack by default. With the flag they include its
+  members, and those of the stacks nested in it, at every level. Each
+  nested stack is announced with a `# stack NAME` line and is built as
+  converge builds it. Without the flag nothing changes.
 - **Seccomp profiles on `Pod`.** `pod_seccomp_profile` states the
   pod's `securityContext.seccompProfile` and `seccomp_profile` the
   default container's. Both answer `nil` until stated, so no existing

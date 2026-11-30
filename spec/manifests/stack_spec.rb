@@ -144,6 +144,58 @@ RSpec.describe 'app stack' do
     parent.new(config: raw).converge!
   end
 
+  describe 'nested stacks on show and diff' do
+    before(:all) do
+      Matsuri.define(:stack, 'app-descend-leaf') do
+        sequence { needs :service, 'app-web' }
+      end
+      Matsuri.define(:stack, 'app-descend-child') do
+        sequence do
+          needs :deployment, 'app-web'
+          needs :stack, 'app-descend-leaf'
+        end
+      end
+      Matsuri.define(:stack, 'app-descend-parent') do
+        sequence do
+          needs :config_map, 'app-settings'
+          needs :stack, 'app-descend-child'
+        end
+      end
+    end
+
+    let(:parent) { Matsuri::Registry.stack('app-descend-parent') }
+
+    it 'skips a nested stack on show unless asked to descend' do
+      expect { parent.new.show! }
+        .to output(/kind: ConfigMap.*Skipping stack app-descend-child/m).to_stdout
+      expect { parent.new.show! }.not_to output(/kind: Deployment/).to_stdout
+    end
+
+    it 'shows nested stacks at every level, where they are declared' do
+      expect { parent.new.show!(descend_nested: true) }
+        .to output(/kind: ConfigMap.*# stack app-descend-child.*kind: Deployment.*# stack app-descend-leaf.*kind: Service/m)
+        .to_stdout
+      expect { parent.new.show!(descend_nested: true) }.not_to output(/Skipping stack/).to_stdout
+    end
+
+    it 'builds the nested stack as converge does, with the raw payload' do
+      raw   = { log_level: 'debug' }
+      child = Matsuri::Registry.stack('app-descend-child')
+      expect(child).to receive(:new).with({ image_tag: 'latest', config: raw })
+                                    .and_return(instance_double(Matsuri::Stack, show!: true))
+
+      expect { parent.new(config: raw).show!(descend_nested: true) }.to output.to_stdout
+    end
+
+    it 'diffs nested stacks at every level' do
+      diffed = []
+      allow(Matsuri::Tasks::KubectlOps).to receive(:diff) { |member, **| diffed << member.kind }
+
+      expect { parent.new.diff!(descend_nested: true) }.to output(/# stack app-descend-child/).to_stdout
+      expect(diffed).to eq %w[ConfigMap Deployment Service]
+    end
+  end
+
   it 'delivers docker! through the Docker task; stacks do not shell out' do
     docker = instance_double(Matsuri::Tasks::Docker)
     expect(Matsuri::Tasks::Docker).to receive(:new).and_return(docker)

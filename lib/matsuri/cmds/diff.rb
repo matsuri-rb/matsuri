@@ -25,6 +25,7 @@ module Matsuri
 
       desc 'stack STACK_NAME', 'diff manifests for all stack members'
       option :stack_config, type: :string, banner: 'PATH'
+      option :descend_nested, type: :boolean, default: false, desc: 'include the members of nested stacks, at every level'
       def stack(name = :not_specified)
         with_config do |opt|
           Matsuri::Registry.stack(name).new(config: stack_config_data(opt, name)).diff!(opt)

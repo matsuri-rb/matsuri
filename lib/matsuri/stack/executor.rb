@@ -66,13 +66,14 @@ module Matsuri
       # stream. --create / --apply present each member through that
       # scenario's pipeline instead: the payload the delivery verbs would
       # send, assembled by the same path, printed rather than sent.
+      # --descend-nested shows each nested stack where it is declared.
       def show!(opt = {})
         scenarios = []
         scenarios << :on_create if opt[:create]
         scenarios << :on_apply  if opt[:apply]
         ops = Matsuri::Tasks::KubectlOps
 
-        each_member do |member, _scope|
+        each_member(nested: descent(:show!, opt)) do |member, _scope|
           next puts member.to_yaml if scenarios.empty?
 
           scenarios.each do |scenario|
@@ -84,7 +85,7 @@ module Matsuri
       end
 
       def diff!(opt = {})
-        each_member do |member, _scope|
+        each_member(nested: descent(:diff!, opt)) do |member, _scope|
           # --primary-container is a HashDiff-only projection, so it
           # implies --hash-diff
           if opt[:hash_diff] || opt[:primary_container]
@@ -164,11 +165,13 @@ module Matsuri
       end
 
       # Resource members only: files and tasks are converge concerns,
-      # nested stacks are their own converge.
-      def each_member(&handler)
+      # nested stacks are their own converge. A caller that has
+      # something to do at a nested stack hands it in; without one the
+      # stack is skipped.
+      def each_member(nested: nil, &handler)
         walk(stack.root) do |entry, scope|
           next if entry.type == :file || entry.type == :task
-          next skip_stack(entry) if entry.type == :stack
+          next (nested ? nested.call(entry) : skip_stack(entry)) if entry.type == :stack
 
           handler.call(resource_for(entry, scope), scope)
         end
@@ -223,7 +226,7 @@ module Matsuri
       end
 
       def converge_stack(entry, opts)
-        child = stack.dep(:stack, entry.name).new(boundary_options)
+        child = nested_stack(entry)
         if opts[:reboot]
           child.converge!(opts)
         else
@@ -250,6 +253,24 @@ module Matsuri
       # config acceptance, never presenters, never save_config.
       def boundary_options
         { image_tag: stack.image_tag, config: stack.options[:config] }
+      end
+
+      # The nested stack as converge builds it, so a read-only verb that
+      # descends sees what a converge would deliver.
+      def nested_stack(entry)
+        stack.dep(:stack, entry.name).new(boundary_options)
+      end
+
+      # What a read-only verb does at a nested stack under
+      # --descend-nested: the same verb on the child, with the same
+      # options, so the child descends into its own nested stacks too.
+      def descent(verb, opt)
+        return unless opt[:descend_nested]
+
+        lambda do |entry|
+          puts "# stack #{entry.name}"
+          nested_stack(entry).public_send(verb, opt)
+        end
       end
 
       def skip_stack(entry)

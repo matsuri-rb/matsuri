@@ -221,6 +221,21 @@ does not: a nested stack receives the invocation's config data and
 re-accepts it through its own acceptor, reading its own vocabulary off
 the shared document. Presenter declarations and save_config never cross.
 
+`converge` enters a nested stack. `show stack` and `diff stack` skip
+it by default and print `Skipping stack NAME`, since a nested stack
+is shown or diffed under its own name. `--descend-nested` includes
+it instead, at every level: each nested stack is announced with a
+`# stack NAME` line where it is declared, and is built the way
+converge builds it, so what is printed is what a converge would
+deliver.
+
+```console
+$ matsuri staging show stack platform --descend-nested --apply
+$ matsuri staging diff stack platform --descend-nested
+```
+
+`delete` never enters a nested stack.
+
 ## Scoped Presenters
 
 `present` declarations are scope properties: a declaration covers every
