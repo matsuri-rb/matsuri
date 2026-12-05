@@ -51,18 +51,20 @@ ownership claim over a field the definition does not manage.
 
 So a server-side resource's payloads declare in persistence normal form:
 declare `prune_empty` on both intent regimes, after any seeds, on the
-stack (or the resource):
+scope carrying the server-side members (or on the resource):
 
 ```ruby
 Matsuri.define :stack, 'app' do
-  needs :deployment, 'app-web'
-  needs :service,    'app-web'
+  sequence do
+    needs :deployment, 'app-web'
+    needs :service,    'app-web'
 
-  present :on_create, match_deployments(seed_replicas(2))
-  present :on_create, match_deployments(seed_image('registry.example.com/app:boot'))
+    present :on_create, match_deployments(seed_replicas(2))
+    present :on_create, match_deployments(seed_image('registry.example.com/app:boot'))
 
-  present :on_create, prune_empty
-  present :on_apply,  prune_empty
+    present :on_create, prune_empty
+    present :on_apply,  prune_empty
+  end
 end
 ```
 
@@ -99,6 +101,10 @@ Every later apply is an ordinary server-side apply. `save_config` is
 pinned false under this mode — a seeded last-applied is a prune trap for
 any later client-side apply — so there is nothing to configure.
 
+To read what the protocol will send before running it,
+`show stack app --create --apply` prints both payloads per member,
+assembled by the same path, offline.
+
 The protocol and its refuted alternatives are pinned by
 `tests/bin/probe-ssa.sh`.
 
@@ -130,8 +136,11 @@ delivery would hit.
 
 A converge that dies mid-protocol strands an object still owned by
 `<field_manager>-seed` — the cede never ran, so the seed owner holds its
-fields forever and a retry conflicts with it. Recognize it by reading
-ownership:
+fields forever. A retry whose declared values equal the stored ones
+succeeds and co-owns them; the first changed value conflicts. Matsuri
+does not yet recover from this on its own (see [Known
+Issues](known-issues.md#a-stranded-seed-owner-is-not-recovered)).
+Recognize it by reading ownership:
 
 ```console
 $ kubectl get deployment app-web --show-managed-fields -o json \

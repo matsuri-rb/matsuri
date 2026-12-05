@@ -5,6 +5,102 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Breaking
+
+- **Stack members are declared in a scope tree.** `scope` (alias
+  `sequence`) opens the root — the root is always a sequence, and
+  `parallel` at the root fails at definition load with the nested
+  spelling; `needs` and `present` are callable only inside a scope, and
+  the class-level `needs`, `present`, and `save_config` macros are
+  removed along with `build_order`. The
+  migration for a flat stack is one wrapper:
+
+  ```ruby
+  Matsuri.define :stack, 'app' do
+    sequence do
+      needs :config_map, 'app-settings'
+      needs :deployment, 'app-web'
+    end
+  end
+  ```
+
+  Scope bodies evaluate per stack instance with the accepted payload in
+  hand, so plain Ruby is the conditional vocabulary — `needs ... if
+  stack_config.batch_enabled?`, enumeration from config — and seed
+  constructors may close over instance values, which class-level
+  declarations never could. Scopes nest: `sequence` members need the
+  ones before them, `parallel` members don't need each other — converge
+  batches the ones sharing a delivery mechanism (task, namespace, field
+  manager) into one kubectl invocation, while recreate-policy members
+  and a server-side member's first create keep their own protocols; the
+  declaration licenses any delivery order. The cascade
+  (`stack_config`, `image_tag`) re-anchors per subtree through opening
+  options (`parallel stack_config: stack_config.workers do ... end`),
+  and a scope body may declare node-local memoized `let` values,
+  invisible to sibling and child scopes. Multiple scope blocks,
+  including a subclass's, append to the same root in declaration order —
+  and subclass declarations no longer mutate the parent's member list.
+- **`present` declarations are scope properties.** A declaration covers
+  its scope's whole subtree regardless of position in the body; at each
+  member, frames apply innermost-first, so enclosing scopes normalize
+  last. `save_config` is likewise a scope property resolving to the
+  nearest declaring scope; a resource's own let still outranks it.
+  `Stack#stack_presenters` and `Stack#dep_options` are removed — the
+  executor assembles per-member context from the walk.
+- **The raw stack-config artifact now crosses a nested-stack boundary.**
+  The child re-accepts it through its own acceptor, reading its own
+  vocabulary off the shared document; the parent's acceptance, presenter
+  frames, and save_config still never cross. Previously nothing but the
+  image tag crossed.
+- **`delete!` unwinds in reverse declaration order** (sequences
+  back-to-front), instead of the forward order the flat list used.
+- **`let(:volume)` is removed from `Pod`.** `volumes` no longer
+  defaults to `[volume]`, so a definition that stated the singular
+  renders no volume. State `volumes` as a list. A pod has a primary
+  container; it has no primary volume.
+- **A pod with no volumes renders no `volumes`.** `volumes` defaults
+  to `[]` and folds away when empty, so a pod without volumes no
+  longer has to state `let(:volumes) { [] }`, and one that does no
+  longer renders `volumes: []`.
+
+### Added
+
+- **`cron_job(name, options)`** joins the registry helpers a
+  definition can call, beside `deployment` and `stateful_set`, so a
+  definition can build a CronJob to read a fact from it.
+- **`Acceptor#acceptor(name, raw)`** builds another registered
+  acceptor over a raw value, so an acceptor can read the part of an
+  artifact that another acceptor owns and name what it takes. See
+  docs/acceptors.md, "Reading Another Acceptor".
+- **`--descend-nested` on `show stack` and `diff stack`.** Both verbs
+  skip a nested stack by default. With the flag they include its
+  members, and those of the stacks nested in it, at every level. Each
+  nested stack is announced with a `# stack NAME` line and is built as
+  converge builds it. Without the flag nothing changes.
+- **Seccomp profiles on `Pod`.** `pod_seccomp_profile` states the
+  pod's `securityContext.seccompProfile` and `seccomp_profile` the
+  default container's. Both answer `nil` until stated, so no existing
+  render changes.
+- **Standing stack-config documents.** Without `--stack-config=`, the
+  CLI probes the environment's convention root for a standing document:
+  `<root>/<environment>/<stack>.yaml`, then `<root>/<environment>.yaml`.
+  The root is an environment property (`stack_config_root` on the
+  platform environment config, resolved against the repo root when
+  relative); no declaration means no convention layers. Resolution is a
+  selector over atomic documents — the first existing source wins whole,
+  layers never contribute keys to one another. The flag stays an
+  assertion: a bad path fails loudly, never falls back. Nothing resolved
+  is still the empty value, owned by the acceptor. See docs/stacks.md.
+- `Matsuri::Transform::Env.merge_env` folds an array of env maps into
+  one under hash merge: `{}` is the identity, later maps win on key
+  collision, and nil entries fold as the identity. Replaces chained
+  `.merge()` calls when assembling a container env from fragments.
+- **`Acceptor#maybe`** — the manifest layer's regime-folding idiom
+  (`maybe(cond) { value }`, nil outside the regime) is now available in
+  acceptors, where accepted transforms live.
+
 ## [0.3.0] - 2026-11-02
 
 Architecture release: resources become pure manifest generators with

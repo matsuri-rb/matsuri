@@ -19,6 +19,18 @@ module Matsuri
   class Acceptor
     include Let
     include RLet::LazyOptions
+    # Accepted transforms fold with the same helpers as resources.
+    include Matsuri::Concerns::LetHelpers
+
+    # Another registered acceptor's surface over a raw value. An
+    # acceptor that shares a document with others reads the common part
+    # through the acceptor that owns it, and names what it takes:
+    #
+    #   let(:shared)    { acceptor('shared', options) }
+    #   let(:namespace) { shared.namespace }
+    def acceptor(name, raw)
+      Matsuri::Registry.acceptor(name).new(raw)
+    end
 
     class << self
       def load_path

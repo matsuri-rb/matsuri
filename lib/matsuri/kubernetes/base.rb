@@ -14,6 +14,7 @@ module Matsuri
       include RLet::LazyOptions
       include Matsuri::Concerns::ExportManifest
       include Matsuri::Concerns::RegistryHelpers
+      include Matsuri::Concerns::LetHelpers
       include Matsuri::Concerns::Diffable
 
       class_attribute :presenters
@@ -92,16 +93,6 @@ module Matsuri
 
       # Overridables
       let(:spec)        { fail Matsuri::UndefinedLet, 'Must define let(:spec)' }
-
-      # Helper functions
-      # Conditionally returns block or nil
-      # Useful for conditionally adding evironmental variables or list of volumes
-      # Example:
-      #   let(:use_keyfile?) { false }
-      #   let(:volumes)      { [maybe(use_keyfile?) { mongo-keyfile-volume }].compact }
-      def maybe(cond)
-        yield if cond
-      end
     end
   end
 end

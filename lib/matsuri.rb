@@ -45,6 +45,7 @@ module Matsuri
     autoload :Ingress,                 'matsuri/kubernetes/ingress'
     autoload :Secret,                  'matsuri/kubernetes/secret'
     autoload :ConfigMap,               'matsuri/kubernetes/config_map'
+    autoload :ServiceAccount,          'matsuri/kubernetes/service_account'
 
     # Apps
     autoload :ReplicaSet,              'matsuri/kubernetes/replica_set'
@@ -96,11 +97,17 @@ module Matsuri
 
     autoload :Awaiting,           'matsuri/concerns/awaiting'
     autoload :RegistryHelpers,    'matsuri/concerns/registry_helpers'
+    autoload :LetHelpers,         'matsuri/concerns/let_helpers'
     autoload :PodTemplate,        'matsuri/concerns/pod_template'
 
     module Pods
+      autoload :ResourceParams,   'matsuri/concerns/pods/resource_params'
       autoload :SpreadPods,       'matsuri/concerns/pods/spread_pods'
       autoload :SpreadTopology,   'matsuri/concerns/pods/spread_topology'
+    end
+
+    module Deployments
+      autoload :ResourceParams,   'matsuri/concerns/deployments/resource_params'
     end
   end
 

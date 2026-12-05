@@ -36,7 +36,6 @@ RSpec.describe 'deployment manifest' do
           },
           'spec' => {
             'containers'       => [{ 'name' => 'web', 'image' => 'app:latest' }],
-            'volumes'          => [],
             'imagePullSecrets' => [],
             'nodeSelector'     => {},
             'affinity'         => {},

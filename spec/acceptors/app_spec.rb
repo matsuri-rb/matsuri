@@ -29,4 +29,42 @@ RSpec.describe 'app acceptor' do
     expect(accepted.instance_name).to eq 'app-feat'
     expect { accepted.expires_at }.to raise_error(NoMethodError)
   end
+
+  # One acceptor reads another's surface over the same raw value, and
+  # names what it takes from it.
+  it 'holds another acceptor over a raw value' do
+    klass = Class.new(Matsuri::Acceptor) do
+      let(:shared)    { acceptor('app', options) }
+      let(:namespace) { shared.namespace }
+      let(:log_level) { (options || {}).fetch(:log_level) { shared.log_level } }
+    end
+
+    expect(klass.new(namespace: 'feat').namespace).to eq 'feat'
+    expect(klass.new(nil).log_level).to eq 'info'
+    expect { klass.new(nil).instance_name }.to raise_error(NoMethodError)
+  end
+
+  # Accepted transforms fold: a value that exists only in one regime
+  # answers nil outside it.
+  it 'folds regime-gated transforms with maybe' do
+    klass = Class.new(Matsuri::Acceptor) do
+      let(:artifact)    { options || {} }
+      let(:replicas?)   { !artifact[:replicas].nil? }
+      let(:replica_arg) { maybe(replicas?) { "--replicas=#{artifact[:replicas]}" } }
+    end
+
+    expect(klass.new(replicas: 3).replica_arg).to eq '--replicas=3'
+    expect(klass.new(nil).replica_arg).to be_nil
+  end
+
+  it 'answers nil for an empty collection with present_or_nil' do
+    accepted = Matsuri::Acceptor.new(nil)
+
+    expect(accepted.present_or_nil({})).to be_nil
+    expect(accepted.present_or_nil([])).to be_nil
+    expect(accepted.present_or_nil(nil)).to be_nil
+    expect(accepted.present_or_nil(a: 1)).to eq(a: 1)
+    expect(accepted.present_or_nil('')).to eq ''
+    expect(accepted.present_or_nil(false)).to be false
+  end
 end

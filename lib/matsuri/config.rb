@@ -70,6 +70,7 @@ module Matsuri
     default(:presenters_path)                 { File.join platform_path, 'presenters' }
     default(:secrets_path)                    { File.join platform_path, 'secrets' } # Kubernetes Secret definition, not the actual secrets
     default(:config_maps_path)                { File.join platform_path, 'config_maps' } # Kubernetes ConfigMaps definition, not the actual config ovelay
+    default(:service_accounts_path)           { File.join platform_path, 'service_accounts' }
     default(:horizontal_pod_autoscalers_path) { File.join platform_path, 'horizontal_pod_autoscalers' }
 
     default(:clusters_path)                   { File.join platform_path, 'clusters' } # For Cluster DSL, managing cluster-wide configuration

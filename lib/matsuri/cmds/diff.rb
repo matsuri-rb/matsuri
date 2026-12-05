@@ -25,9 +25,10 @@ module Matsuri
 
       desc 'stack STACK_NAME', 'diff manifests for all stack members'
       option :stack_config, type: :string, banner: 'PATH'
+      option :descend_nested, type: :boolean, default: false, desc: 'include the members of nested stacks, at every level'
       def stack(name = :not_specified)
         with_config do |opt|
-          Matsuri::Registry.stack(name).new(config: stack_config_data(opt)).diff!(opt)
+          Matsuri::Registry.stack(name).new(config: stack_config_data(opt, name)).diff!(opt)
         end
       end
 
@@ -72,6 +73,11 @@ module Matsuri
       diff_cmd_for :config_map
       map configmap: :config_map
       map cm: :config_map
+
+      desc 'service_account SERVICE_ACCOUNT_NAME', 'diff a service account'
+      diff_cmd_for :service_account
+      map serviceaccount: :service_account
+      map sa: :service_account
 
       desc 'horizontal_pod_autoscaler HPA_NAME', 'diff a horizontal pod autoscaler'
       diff_cmd_for :horizontal_pod_autoscaler

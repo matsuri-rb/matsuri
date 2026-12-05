@@ -20,7 +20,7 @@ module Matsuri
         {
           containers:     containers,
           initContainers: init_containers,
-          volumes:        volumes,
+          volumes:        present_or_nil(volumes),
 
           imagePullSecrets: image_pull_secrets,
 
@@ -63,7 +63,7 @@ module Matsuri
 
       let(:containers)         { [container] }
       let(:init_containers)    { nil }
-      let(:volumes)            { [volume] }
+      let(:volumes)            { [] }
       let(:image_pull_secrets) { [] }
 
       # Scheduling
@@ -108,6 +108,7 @@ module Matsuri
           runAsGroup:         pod_run_as_group,
           runAsNonRoot:       pod_run_as_non_root,
           seLinuxOptions:     pod_se_linux_options,
+          seccompProfile:     pod_seccomp_profile,
           fsGroup:            fs_group,
           supplementalGroups: supplemental_groups,
           sysctls:            sysctls
@@ -118,13 +119,13 @@ module Matsuri
       let(:pod_run_as_group)     { nil }
       let(:pod_run_as_non_root)  { nil }
       let(:pod_se_linux_options) { nil }
+      let(:pod_seccomp_profile)  { nil }
       let(:fs_group)             { nil }
       let(:supplemental_groups)  { nil }
       let(:sysctls)              { nil }
 
       # Default container
       let(:container)   { fail Matsuri::UndefinedLet, 'Must define let(:container)'}
-      let(:volume)      { fail Matsuri::UndefinedLet, 'Must define let(:volume)' }
 
       let(:primary_container) { containers.first[:name] }
       let(:primary_image)     { fail Matsuri::UndefinedLet, 'Must define let(:primary_image) for deployment or replication controller' }
@@ -149,6 +150,7 @@ module Matsuri
           privileged:                privileged,
           allowPrivilegeEscalation:  allow_privilege_escalation,
           seLinuxOptions:            se_linux_options,
+          seccompProfile:            seccomp_profile,
           capabilities:              capabilities
         }.compact
       end
@@ -159,6 +161,7 @@ module Matsuri
       let(:privileged)                  { nil }
       let(:allow_privilege_escalation)  { nil }
       let(:se_linux_options)            { nil }
+      let(:seccomp_profile)             { nil }
       let(:capabilities)                { nil }
 
       ### Helpers

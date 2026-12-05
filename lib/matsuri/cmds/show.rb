@@ -38,9 +38,12 @@ module Matsuri
 
       desc 'stack STACK_NAME', 'show manifests for all stack members'
       option :stack_config, type: :string, banner: 'PATH'
+      option :create, type: :boolean, default: false, desc: 'present members through the :on_create pipeline (the payload a create delivers)'
+      option :apply,  type: :boolean, default: false, desc: 'present members through the :on_apply pipeline (the payload ongoing delivery sends)'
+      option :descend_nested, type: :boolean, default: false, desc: 'include the members of nested stacks, at every level'
       def stack(name = :not_specified)
         with_config do |opt|
-          Matsuri::Registry.stack(name).new(config: stack_config_data(opt)).show!(opt)
+          Matsuri::Registry.stack(name).new(config: stack_config_data(opt, name)).show!(opt)
         end
       end
 
@@ -87,6 +90,11 @@ module Matsuri
       desc 'config-map CONFIG_MAP_NAME', 'show a config map'
       map configmap: :config_map
       show_cmd_for :config_map
+
+      desc 'service_account SERVICE_ACCOUNT_NAME', 'show a service account'
+      show_cmd_for :service_account
+      map serviceaccount: :service_account
+      map sa: :service_account
 
       desc 'horizontal_pod_autoscaler HPA_NAME', 'show a horizontal pod autoscaler'
       show_cmd_for :horizontal_pod_autoscaler

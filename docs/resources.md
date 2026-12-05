@@ -86,7 +86,6 @@ assemble around them:
 # platform/pods/web.rb
 Matsuri.define :pod, 'web' do
   let(:container) { { name: 'web', image: "app:#{image_tag}" } }
-  let(:volumes)   { [] }
 end
 ```
 
@@ -119,3 +118,11 @@ are predefined lets with conventional defaults.
 
 See also the deployment fixtures:
 [spec/fixture/platform/deployments](../spec/fixture/platform/deployments).
+
+## Useful Patterns
+
+These are patterns that have been useful.
+
+- [Flag Maps](patterns/flags.md) — container args (and other option
+  lists) as one indexed map of scalar lets: readable as an index,
+  reasoned one flag at a time, overridden monoidally.

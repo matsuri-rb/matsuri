@@ -18,9 +18,17 @@ module Matsuri
         nodeSelectorTerms
       ].freeze
 
-      # The pod spec within a pod-template workload or a bare pod manifest.
+      # The pod spec within a pod-template workload or a bare pod
+      # manifest. CronJob nests its pod template one level deeper than
+      # the other workload kinds (spec.jobTemplate.spec.template.spec).
       def pod_spec_path(manifest)
-        manifest.get(:spec, :template, :spec) ? %i[spec template spec] : %i[spec]
+        if manifest.get(:spec, :jobTemplate, :spec, :template, :spec)
+          %i[spec jobTemplate spec template spec]
+        elsif manifest.get(:spec, :template, :spec)
+          %i[spec template spec]
+        else
+          %i[spec]
+        end
       end
 
       # Set the env variable of a container, defaults to container 0

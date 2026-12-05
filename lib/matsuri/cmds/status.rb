@@ -44,6 +44,11 @@ module Matsuri
       desc 'secret SECRET_NAME', 'secret status'
       status_cmd_for :secret
 
+      desc 'service_account SERVICE_ACCOUNT_NAME', 'service account status'
+      status_cmd_for :service_account
+      map serviceaccount: :service_account
+      map sa: :service_account
+
       desc 'pv PV_NAME', 'persistent volume status'
       status_cmd_for :pv
 

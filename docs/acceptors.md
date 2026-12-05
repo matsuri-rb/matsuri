@@ -2,7 +2,8 @@
 
 An acceptor maps the information from a different bounded context into
 the bounded context of Matsuri -- K8S resources and Matsuri abstractions
-such as `stacks`.
+such as `stacks`. The constraints behind this are in
+[docs/design/acceptors.md](design/acceptors.md).
 
 The promises:
 
@@ -74,6 +75,27 @@ Note on defaults: the artifact usually arrives as a `Map`, and
 `Map#fetch` does not honor Hash's default-value argument (it requires a
 block). Use `options[:key] || default`.
 
+## Reading Another Acceptor
+
+Several stacks can accept the same artifact, each through its own
+acceptor. Where part of the artifact is common to them, one acceptor
+owns that part and the others read it there. `acceptor(name, raw)`
+builds a registered acceptor over a raw value:
+
+```ruby
+Matsuri.define :acceptor, 'app-web' do
+  let(:raw)    { options || {} }
+  let(:shared) { acceptor('shared', raw) }
+
+  let(:namespace) { shared.namespace }
+end
+```
+
+Each value taken from the other acceptor is its own let, so the
+acceptor's file says what it depends on and where each value comes
+from. Members keep reading one surface: the acceptor of the stack
+they belong to.
+
 ## Bare Classes
 
 The registry definition is the golden path, not a requirement. Any class
@@ -123,7 +145,9 @@ Matsuri.define :stack, 'app' do
   accept :image_tag, 'pinned-image-tag'
   accept :config,    'app'
 
-  needs :deployment, 'app-web'
+  sequence do
+    needs :deployment, 'app-web'
+  end
 end
 ```
 

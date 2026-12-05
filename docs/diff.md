@@ -26,6 +26,7 @@ admitted view drowns your one-line change in injected fields.
 $ matsuri staging diff deployment web            # server-side: live vs admitted
 $ matsuri staging diff deployment web --hash-diff # client-side: drift vs declaration
 $ matsuri staging diff stack my-stack            # every member, same flags
+$ matsuri staging diff stack my-stack --descend-nested  # and nested stacks' members
 ```
 
 Workload resource verbs accept an image tag positional, same as apply:

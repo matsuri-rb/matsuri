@@ -33,7 +33,6 @@ RSpec.describe 'stateful_set manifest' do
           },
           'spec' => {
             'containers'       => [{ 'name' => 'db', 'image' => 'postgres:latest' }],
-            'volumes'          => [],
             'imagePullSecrets' => [],
             'nodeSelector'     => {},
             'affinity'         => {},

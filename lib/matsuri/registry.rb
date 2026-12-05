@@ -189,6 +189,10 @@ module Matsuri
         fetch_or_load :config_map, name
       end
 
+      def service_account(name)
+        fetch_or_load :service_account, name
+      end
+
       def horizontal_pod_autoscaler(name)
         fetch_or_load :horizontal_pod_autoscaler, name
       end
@@ -256,6 +260,7 @@ Matsuri::Registry.register_class 'ingress',                   class: Matsuri::Ku
 Matsuri::Registry.register_class 'endpoints',                 class: Matsuri::Kubernetes::Endpoints
 Matsuri::Registry.register_class 'secret',                    class: Matsuri::Kubernetes::Secret
 Matsuri::Registry.register_class 'config_map',                class: Matsuri::Kubernetes::ConfigMap
+Matsuri::Registry.register_class 'service_account',           class: Matsuri::Kubernetes::ServiceAccount,         aliases: %w[sa]
 Matsuri::Registry.register_class 'replica_set',               class: Matsuri::Kubernetes::ReplicaSet,            aliases: %w[rs]
 Matsuri::Registry.register_class 'stateful_set',              class: Matsuri::Kubernetes::StatefulSet,           aliases: %w[sts]
 Matsuri::Registry.register_class 'daemon_set',                class: Matsuri::Kubernetes::DaemonSet,             aliases: %w[ds]
